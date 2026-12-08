@@ -2,7 +2,8 @@
 
 **楊元蓁 (Price Yang)** — author and maintainer of edge-ai-toolkit.
 
-Copyright (c) 2026 楊元蓁 (Price Yang). All rights reserved.
+Copyright 2026 楊元蓁 (Price Yang). Licensed under the Apache License,
+Version 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Where this attribution appears
 

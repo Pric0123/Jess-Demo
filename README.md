@@ -97,6 +97,7 @@ scripts/       command-line entry points
 release/       the released model: ONNX files, metrics, report, figures
 tests/         including the test that enforces the core/adapters boundary
 index.html     the interactive results explorer
+LICENSE        Apache 2.0; NOTICE sets out what it does and does not cover
 ```
 
 `core/` contains no task-specific code. Datasets, models and metrics live in `adapters/`,
@@ -150,4 +151,15 @@ python scripts/aihub_profile.py --list-devices
   refactoring and documentation drafting. Experimental design, measurement procedure and
   interpretation of results are the authors' own.
 
-See [AUTHORS.md](AUTHORS.md). Copyright (c) 2026 楊元蓁 (Price Yang).
+See [AUTHORS.md](AUTHORS.md).
+
+---
+
+## Licence
+
+Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 楊元蓁 (Price Yang).
+
+The licence covers the source code. The released model files in `release/` derive
+from a baseline supplied with the benchmark task, and the EuroSAT dataset and the
+torchvision architectures carry their own terms; [NOTICE](NOTICE) sets out which
+is which.
