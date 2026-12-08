@@ -25,6 +25,12 @@ import pandas as pd
 INK, MUTED, GRID = "#1a1a1a", "#6b6b6b", "#e8e8e8"
 BASE, OURS, HARD, WARN = "#9a9a9a", "#0072B2", "#D55E00", "#CC79A7"
 BARE = False   # --bare omits title and subtitle: the slide carries them
+NEUTRAL = False  # --neutral drops the team codename and "provided": for audiences
+                 # outside the challenge these name things they have no context for
+
+
+def L(jury, neutral):
+    return neutral if NEUTRAL else jury
 CLASSES = ["AnnualCrop", "Forest", "Herbaceous", "Highway", "Industrial",
            "Pasture", "PermanentCrop", "Residential", "River", "SeaLake"]
 
@@ -53,13 +59,14 @@ def fig_headline(out, m):
     rows = [("Parameters", m["par"]), ("File size", m["size"]),
             ("Latency on the target device", m["aihub_lat"]), ("Energy per inference", m["energy"])]
     fig, ax = plt.subplots(figsize=(11, 5.0))
-    frame(ax, "Valiant Joy, as multiples of the model we were handed",
+    frame(ax, L("Valiant Joy, as multiples of the model we were handed",
+                "What the compressed model is worth, as multiples of the baseline"),
           f"and it keeps {m['retained']:.2f}% of that model's accuracy")
     y = range(len(rows))[::-1]
     vals = [v for _, v in rows]
     ax.barh(list(y), vals, height=0.52, color=OURS, zorder=3)
     ax.axvline(1.0, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=4)
-    ax.text(1.12, -0.58, "the provided baseline", fontsize=10.5, color=MUTED, ha="left", va="top")
+    ax.text(1.12, -0.58, L("the provided baseline", "the baseline"), fontsize=10.5, color=MUTED, ha="left", va="top")
     ax.set_ylim(-0.95, len(rows) - 0.4)
     for yi, (label, v) in zip(y, rows):
         ax.text(v + 0.18, yi, f"{v:.2f}×", fontsize=19, color=INK, va="center", fontweight="bold")
@@ -86,7 +93,8 @@ def fig_recovery(out, hard, kd, base_worst):
     x = range(len(ratios))
     w = 0.34
     ax.bar([i - w / 2 for i in x], h, w, color=HARD, label="recovered on hard labels", zorder=3)
-    ax.bar([i + w / 2 for i in x], k, w, color=OURS, label="recovered from the provided teacher",
+    ax.bar([i + w / 2 for i in x], k, w, color=OURS,
+           label=L("recovered from the provided teacher", "recovered from the teacher"),
            zorder=3)
     ax.axhline(base_worst * 100, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=4)
     ax.text(-0.46, base_worst * 100 - 0.3, "the baseline's own weakest class", fontsize=10.5,
@@ -145,9 +153,9 @@ def fig_perclass(out, base_pc, final_pc):
     x = range(10)
     w = 0.36
     ax.bar([i - w / 2 for i in x], [base_pc[j] * 100 for j in order], w, color=BASE,
-           label="provided baseline", zorder=3)
+           label=L("provided baseline", "baseline"), zorder=3)
     ax.bar([i + w / 2 for i in x], [final_pc[j] * 100 for j in order], w, color=OURS,
-           label="Valiant Joy", zorder=3)
+           label=L("Valiant Joy", "compressed model"), zorder=3)
     ax.set_xticks(list(x))
     ax.set_xticklabels([CLASSES[j] for j in order], fontsize=10.5, color=INK, rotation=28,
                        ha="right")
@@ -175,9 +183,11 @@ def main() -> int:
     ap.add_argument("--kd", default="results/sec2026_kd/sweep.csv")
     ap.add_argument("--out-dir", default="submission/slides")
     ap.add_argument("--bare", action="store_true", help="no titles: for embedding in a slide")
+    ap.add_argument("--neutral", action="store_true",
+                    help="drop the team codename and 'provided': for outside audiences")
     a = ap.parse_args()
-    global BARE
-    BARE = a.bare
+    global BARE, NEUTRAL
+    BARE, NEUTRAL = a.bare, a.neutral
 
     real, deep, kd = (pd.read_csv(p) for p in (a.real, a.deep, a.kd))
     hard = pd.concat([real, deep], ignore_index=True)

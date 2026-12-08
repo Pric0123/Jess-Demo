@@ -6,7 +6,9 @@ Copyright (c) 2026 楊元蓁 (Price Yang). All rights reserved.
 
 ## Where this attribution appears
 
-The author is recorded in the places that travel with the work, not only in this file:
+The author is recorded in the places that travel with the work, not only in this file.
+Paths below describe a full working copy: `results/` and `deliverables/` are produced by
+running the pipeline and are not committed.
 
 | Location | What carries it |
 |---|---|
